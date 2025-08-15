@@ -61,4 +61,36 @@ const alreadyAttended = async (req, res) => {
 
 // --------------------------------------------------------------------------------------------------------------
 
-module.exports = { quizSave, startRights, alreadyAttended }
+const fetchParticipants = async (req, res) => {
+
+    try {
+        const allUsers = await UserModel.find();
+        return res.status(200).json(allUsers)
+    } catch (error) {
+        console.error('Error in fetching Report : ', error);
+        return res.status(500).json({ message: 'Internal Server Error' });
+    }
+}
+
+// --------------------------------------------------------------------------------------------------------------
+
+// Add User
+
+const addUser = async (req, res) => {
+
+    const { userId, password, clgName, deptName, memberName1, memberName2, contactNo } = req.body;
+
+    try {
+        const userExists = await UserModel.findOne({ userId });
+        if (userExists) return res.status(401).json({ message: 'StaffId already Exist' })
+        const newUser = new UserModel({ userId, password, clgName, deptName, memberName1, memberName2, contactNo });
+        await newUser.save();
+        return res.status(201).json({ message: 'User created successfully' })
+    } catch (error) {
+        return res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
+// --------------------------------------------------------------------------------------------------------------
+
+module.exports = { quizSave, startRights, alreadyAttended, fetchParticipants, addUser }
